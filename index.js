@@ -319,14 +319,23 @@ const server = http.createServer((req, res) => {
       '      headers:',
       '        Host: ' + host,
     ].join('\n')).join('\n');
-    const names = lines.map((l) => '      - "' + l.name + '"').join('\n');
+    const direct = lines.map((l) => [
+      '  - name: "' + l.name + '-直连"',
+      '    type: http',
+      '    server: ' + l.ur_host,
+      '    port: ' + l.ur_port,
+      '    tls: true',
+      '    udp: false',
+    ].join('\n')).join('\n');
+    const allProxies = proxies + '\n' + direct;
+    const names = lines.flatMap((l) => ['      - "' + l.name + '"', '      - "' + l.name + '-直连"']).join('\n');
     const yaml = [
       'mixed-port: 7890','allow-lan: false','mode: rule','log-level: info','ipv6: false',
       'unified-delay: true','tcp-concurrent: true',
       'dns:','  enable: true','  ipv6: false','  enhanced-mode: fake-ip',
       '  fake-ip-range: 198.18.0.1/16','  nameserver:','    - 223.5.5.5','    - 119.29.29.29',
       '  fallback:','    - 8.8.8.8','    - 1.1.1.1',
-      'proxies:', proxies,
+      'proxies:', allProxies,
       'proxy-groups:','  - name: PROXY','    type: select','    proxies:', names,
       'rules:','  - MATCH,PROXY',''
     ].join('\n');
