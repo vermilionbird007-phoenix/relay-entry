@@ -305,7 +305,7 @@ const server = http.createServer((req, res) => {
     const host = (req.headers.host || '').split(':')[0];
     const lines = Object.values(LINES);
     const proxies = lines.map((l) => [
-      '  - name: "' + l.name + '"',
+      '  - name: "' + l.name + '-中转"',
       '    type: vless',
       '    server: ' + host,
       '    port: 443',
@@ -328,7 +328,7 @@ const server = http.createServer((req, res) => {
       '    udp: false',
     ].join('\n')).join('\n');
     const allProxies = proxies + '\n' + direct;
-    const names = lines.flatMap((l) => ['      - "' + l.name + '"', '      - "' + l.name + '-直连"']).join('\n');
+    const names = lines.flatMap((l) => ['      - "' + l.name + '-中转"', '      - "' + l.name + '-直连"']).join('\n');
     const yaml = [
       'mixed-port: 7890','allow-lan: false','mode: rule','log-level: info','ipv6: false',
       'unified-delay: true','tcp-concurrent: true',
